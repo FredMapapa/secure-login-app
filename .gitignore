@@ -1,0 +1,4 @@
+users.db
+*.save
+__pycache__/
+*.pyc
