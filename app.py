@@ -6,12 +6,13 @@ import sqlite3
 import hashlib
 import hmac
 import secrets
-
+import re
 
 class MyServer(BaseHTTPRequestHandler):
 
     def do_GET(self):
 
+        # PROFILE
         if self.path == "/profile":
 
             cookie = SimpleCookie(self.headers.get("Cookie"))
@@ -47,8 +48,6 @@ class MyServer(BaseHTTPRequestHandler):
             if session_id:
                 sessions.pop(session_id.value, None)
 
-	    print("Sessions after logout:", sessions)
-
             self.send_response(200)
             self.send_header(
                 "Access-Control-Allow-Origin",
@@ -76,6 +75,41 @@ class MyServer(BaseHTTPRequestHandler):
 
             username = data.get("username", [""])[0]
             password = data.get("password", [""])[0]
+
+            # INPUT VALIDATION
+
+            # Username validation
+            if not username.strip():
+                self.send_response(400)
+                self.end_headers()
+                self.wfile.write(b"Username is required.")
+                return
+
+            if len(username) > 30:
+                self.send_response(400)
+                self.end_headers()
+                self.wfile.write(b"Username is too long.")
+                return
+
+            if not re.fullmatch(r"[a-zA-Z0-9_]+", username):
+                self.send_response(400)
+                self.end_headers()
+                self.wfile.write(b"Username contains invalid characters.")
+                return
+
+
+            # Password validation
+            if not password:
+                self.send_response(400)
+                self.end_headers()
+                self.wfile.write(b"Password is required.")
+                return
+
+            if len(password) > 128:
+                self.send_response(400)
+                self.end_headers()
+                self.wfile.write(b"Password is too long.")
+                return
 
             connection = sqlite3.connect("users.db")
             cursor = connection.cursor()

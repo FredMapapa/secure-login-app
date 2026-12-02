@@ -140,6 +140,31 @@ Implemented a `/logout` endpoint that:
 * Sends a cookie-expiration response.
 * Prevents the invalidated session from accessing protected resources.
 
+### 8.  Input Validation
+
+Implemented server-side input validation on the login endpoint.
+
+The application checks:
+
+* Username cannot be empty.
+* Username cannot exceed 30 characters.
+* Username only accepts letters, numbers, and underscores.
+* Password cannot be empty.
+* Password cannot exceed 128 characters.
+
+**Testing performed using Burp Suite and curl:**
+
+* Empty username — rejected.
+* Whitespace-only username — rejected.
+* Username exceeding 30 characters — rejected.
+* Username containing special characters — rejected.
+* Empty password — rejected.
+* Password exceeding 128 characters — rejected.
+* Valid username and password — accepted.
+
+These tests demonstrate how backend validation helps prevent unexpected input from being processed.
+
+
 ## Application Endpoints
 
 | Method | Endpoint   | Purpose                                                       |
